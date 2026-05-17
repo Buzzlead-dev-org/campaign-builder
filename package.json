@@ -1,0 +1,61 @@
+{
+  "name": "@buzzlead/campaign-builder",
+  "version": "0.1.0",
+  "description": "Drop your URL and a CSV of prospects. Get a research brief + 2 personalized cold emails for each. Free BYOL (bring-your-own-list) CLI from BuzzLead.",
+  "keywords": [
+    "cold-email",
+    "outbound",
+    "campaign",
+    "byol",
+    "personalization",
+    "lead-generation",
+    "b2b",
+    "sales",
+    "cli",
+    "anthropic",
+    "claude",
+    "buzzlead"
+  ],
+  "homepage": "https://buzzlead.io/resources/free-tools/campaign-builder-skill",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Buzzlead-dev-org/campaign-builder.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Buzzlead-dev-org/campaign-builder/issues"
+  },
+  "license": "MIT",
+  "author": "BuzzLead <troy@buzzlead.io> (https://buzzlead.io)",
+  "main": "dist/src/index.js",
+  "types": "dist/src/index.d.ts",
+  "bin": {
+    "campaign": "dist/bin/campaign.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    ".env.example"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx bin/campaign.ts",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.30.1",
+    "commander": "^12.1.0",
+    "dotenv": "^16.4.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.9.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
