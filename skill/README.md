@@ -1,54 +1,41 @@
-# Lookalike Finder — Claude Skill
+# Campaign Builder — Claude Skill
 
-The Claude Skill version of [Lookalike Finder](https://github.com/Buzzlead-dev-org/lookalike-finder). Say *"find lookalikes for vodacleaning.com with 25 VP Operations contacts"* in any Claude chat and Claude runs the full pipeline end-to-end.
+The Claude Skill version of [Campaign Builder](https://github.com/Buzzlead-dev-org/campaign-builder). Hand Claude a list of prospects + your URL, and it writes a research brief + 2 personalized cold emails per prospect.
 
-> Two install paths depending on which Claude surface you use.
+> Two install paths.
 
 ---
 
 ## Option 1 — `claude.ai` (web)
 
-1. **Download the skill bundle:**
-   [↓ lookalike-finder-skill.zip](https://buzzlead.io/downloads/lookalike-finder-skill.zip)
-   (~5 KB)
-
-2. **Upload in claude.ai:**
-   Settings → Customize → Skills → **Upload a skill** → select the ZIP.
-
-3. **Use it:**
-   In any chat: *"find lookalikes for vodacleaning.com, target VP Operations, 25 prospects"*
+1. **Download the skill bundle:** [↓ campaign-builder-skill.zip](https://buzzlead.io/downloads/campaign-builder-skill.zip)
+2. **Upload in claude.ai:** Settings → Customize → Skills → **Upload a skill** → select the ZIP.
+3. **Use it:** *"build a campaign from this list of prospects"* (attach a CSV)
 
 ---
 
 ## Option 2 — Claude Code (terminal)
 
-One-line install:
-
 ```bash
-mkdir -p ~/.claude/skills/lookalike-finder && \
-  curl -L https://raw.githubusercontent.com/Buzzlead-dev-org/lookalike-finder/main/skill/SKILL.md \
-  -o ~/.claude/skills/lookalike-finder/SKILL.md
+mkdir -p ~/.claude/skills/campaign-builder && \
+  curl -L https://raw.githubusercontent.com/Buzzlead-dev-org/campaign-builder/main/skill/SKILL.md \
+  -o ~/.claude/skills/campaign-builder/SKILL.md
 ```
-
-Restart Claude Code.
 
 ---
 
 ## API keys
 
-The skill calls the [`@buzzlead/lookalike-finder`](https://www.npmjs.com/package/@buzzlead/lookalike-finder) CLI, which needs three keys:
+Just one required.
 
-| Var | Purpose | Get one |
+| Var | Purpose | Where |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | Site analysis + research + email gen | https://console.anthropic.com |
-| `DISCOLIKE_API_KEY` | Lookalike company discovery | https://discolike.com |
-| `AIARK_API_KEY` | Contact lookup per lookalike | https://ai-ark.com |
+| `ANTHROPIC_API_KEY` | Site analysis + research + email generation | https://console.anthropic.com |
 
 ---
 
 ## See also
 
-- npm: [`@buzzlead/lookalike-finder`](https://www.npmjs.com/package/@buzzlead/lookalike-finder)
-- Web tool: [buzzlead.io/resources/free-tools/lookalike-finder](https://buzzlead.io/resources/free-tools/lookalike-finder)
-- Skill landing: [buzzlead.io/resources/free-tools/lookalike-finder-skill](https://buzzlead.io/resources/free-tools/lookalike-finder-skill)
-- Source: [github.com/Buzzlead-dev-org/lookalike-finder](https://github.com/Buzzlead-dev-org/lookalike-finder)
+- npm: [`@buzzlead/campaign-builder`](https://www.npmjs.com/package/@buzzlead/campaign-builder)
+- Skill landing: [buzzlead.io/resources/free-tools/campaign-builder-skill](https://buzzlead.io/resources/free-tools/campaign-builder-skill)
+- Source: [github.com/Buzzlead-dev-org/campaign-builder](https://github.com/Buzzlead-dev-org/campaign-builder)

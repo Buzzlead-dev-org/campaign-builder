@@ -1,123 +1,110 @@
 ---
-name: lookalike-finder
-description: Find lookalike companies of any seed domain, source a real contact at each, and write personalized 2-email cold sequences. Trigger on "find lookalikes for [URL]" or similar prospecting requests.
+name: campaign-builder
+description: Generate research brief + 2 personalized cold emails for each prospect in a CSV or JSON list. BYOL — bring your own list. Trigger on "build a campaign for [list]" or "write cold emails for these prospects".
 ---
 
-# Lookalike Finder Skill
+# Campaign Builder Skill
 
 ## What this does
 
-Runs BuzzLead's open-source Lookalike Finder pipeline:
+Runs BuzzLead's open-source Campaign Builder pipeline on a prospect list the user already has:
 
-1. **Reads the user's site** (Jina Reader → Claude extracts their company profile — used as sender context for email generation)
-2. **Finds N lookalike companies** via DiscoLike (auto-ICP discovery from the seed domain's website copy)
-3. **Expands the target title** into 4-6 variants (e.g. "VP Sales" → "Head of Sales", "Director of Sales", "CRO", "SVP Sales", "CSO")
-4. **Finds a real decision-maker contact** at each lookalike via AI Ark people search
-5. **Writes Email 1 (4T framework)** and **Email 2 (problem-frame follow-up)** for each prospect — peer-to-peer voice, no buzzwords, short
+1. **Reads the user's site** (Jina Reader → Claude extracts sender company profile)
+2. **For each prospect in the input list:**
+   - Crawls the prospect's website
+   - Builds a research brief (what they do, growth signal, main challenge, best angle)
+   - Writes Email 1 (4T framework, <70 words)
+   - Writes Email 2 (problem-frame + mechanism + soft CTA, <90 words)
+3. Outputs a CSV with all enriched data.
 
-Output: a CSV with first name, last name, email, title, company, domain, LinkedIn URL, research summary, Email 1, Email 2 per prospect.
+This skill does NOT find prospects — the user provides the list. Use it AFTER the user has already sourced contacts (from LinkedIn, an event, a referral, an existing CRM export, or the output of the Lookalike Finder or Territory Launcher skills).
 
-GitHub: https://github.com/Buzzlead-dev-org/lookalike-finder
-Web tool: https://buzzlead.io/resources/free-tools/lookalike-finder
+GitHub: https://github.com/Buzzlead-dev-org/campaign-builder
+Web tool: https://buzzlead.io/resources/free-tools/campaign-builder-skill
 
 ## When to use this skill
 
 Trigger on:
-- "Find lookalikes for [URL]" / "find lookalike companies"
-- "Run lookalike finder"
-- "/lookalike-finder"
-- "Find similar companies to [client URL] with 2-email sequences"
-- "Build a prospect list of companies like [URL]"
+- "Build a campaign from this list"
+- "Write cold emails for these prospects"
+- "Personalize emails for [CSV file]"
+- "/campaign-builder"
+- "I have a list of [N] prospects, generate emails for them"
 
-Distinguish from the Territory Launcher skill:
-- **Territory Launcher** = drop YOUR URL → get prospects matching YOUR ICP
-- **Lookalike Finder** = drop a SPECIFIC CLIENT'S URL → get companies similar to that client + contacts there
+Distinguish from the other BuzzLead skills:
+- **Territory Launcher** = drop YOUR URL → find 10 prospects + write emails
+- **Lookalike Finder** = drop a CLIENT'S URL → find 25 similar companies + contacts + emails
+- **GTM Strategy Generator** = drop YOUR URL → 9 outbound plays + filters
+- **High-Intent Signals** = drop YOUR URL → 5 signal-anchored campaigns + filters
+- **Campaign Builder** (this skill) = drop YOUR URL + a LIST you already have → research + emails per prospect
 
 ## How to run it
 
-The skill wraps the `@buzzlead/lookalike-finder` npm CLI. Invoke via `npx`:
-
 ```bash
-npx -y @buzzlead/lookalike-finder \
-  --seed <client-domain> \
-  --my-site <your-domain> \
-  --target-title <title> \
-  --count <N> \
+npx -y @buzzlead/campaign-builder \
+  --my-site <user-domain> \
+  --input <path-to-prospects.csv-or-json> \
   --out <output.csv>
 ```
 
-**Defaults:** `--count 25`, `--out ./prospects.csv`.
+## Input file format
+
+CSV or JSON. Required columns/keys per prospect:
+- `first_name` (or `firstName`, `First Name`)
+- `job_title` (or `title`, `role`, `jobTitle`)
+- `company`
+- `website_url` (or `website`, `url`, `domain`)
+
+Optional:
+- `last_name`, `email`, `linkedin_url`
 
 ## Required env vars
 
-The user MUST have all three set in their shell or `.env`:
-
-| Var | Purpose | Get one |
+| Var | Purpose | Where |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | Site analysis + research + email generation | https://console.anthropic.com |
-| `DISCOLIKE_API_KEY` | Lookalike company discovery | https://discolike.com |
-| `AIARK_API_KEY` | Contact lookup per lookalike | https://ai-ark.com |
+| `ANTHROPIC_API_KEY` | All AI generation | https://console.anthropic.com |
 
-Optional:
-- `JINA_API_KEY` — faster site scrapes (anonymous works)
+Optional: `JINA_API_KEY` for faster site scraping.
 
-**Before running, check the keys are set.** If any are missing, tell the user which and link to the signup. Do not proceed without all three.
+Stop and report missing key before running.
 
 ## Instructions for executing the skill
 
-1. **Confirm inputs with the user** if not already specified:
-   - The seed client domain (required)
-   - The user's own company URL (required — for sender context in emails)
-   - The target decision-maker title (required — e.g. "VP Sales", "Head of Operations")
-   - Number of lookalikes (default 25, max 100)
-   - Output CSV path (default `./prospects.csv`)
+1. **Confirm inputs**:
+   - User's company URL (required)
+   - Path to prospect list file (required — CSV or JSON)
+   - Output path (default `./campaign.csv`)
 
-2. **Check env vars** before running. Stop and report any missing.
+2. **If the user pastes a list inline in chat** instead of pointing at a file:
+   - Write it to a temporary CSV file first using the right headers
+   - Then call the CLI with `--input <tempfile>`
 
-3. **Run the CLI** via Bash. Stream output so the user sees per-lookalike progress:
+3. **Check env var** — stop if `ANTHROPIC_API_KEY` is missing.
+
+4. **Run the CLI**:
    ```bash
-   npx -y @buzzlead/lookalike-finder \
-     --seed <SEED> \
-     --my-site <MY_SITE> \
-     --target-title <TITLE> \
-     --count <N> \
-     --out <OUTPUT>
+   npx -y @buzzlead/campaign-builder --my-site <URL> --input <FILE> --out <OUT>
    ```
+   Expected runtime: ~20 seconds per prospect (so 10 prospects ≈ 3 minutes).
 
-   Expected runtime: ~5-10 minutes for 25 prospects (4 API calls per prospect).
+5. **On success**, read the output CSV and show the user:
+   - For the first prospect: their name + Email 1 (full body) and Email 2 (full body)
+   - Total written vs skipped count
+   - Path to the full CSV
 
-4. **On success**, read the first 2-3 rows of the output CSV and show the user a preview of Email 1 + Email 2 for the first matched prospect. Then point them at:
-   - The CSV path for the full result
-   - The web tool for casual use: https://buzzlead.io/resources/free-tools/lookalike-finder
-   - BuzzLead for managed-service version: https://buzzlead.io
-
-5. **On a high skip rate** (many "No contact found" entries), explain to the user:
-   - AI Ark coverage skews to established companies (100+ employees)
-   - The DiscoLike auto-ICP may return small/random lookalikes for vague seeds
-   - Suggest trying a more recognizable seed company
+6. **On skipped rows**, surface the reasons (usually a failed website scrape).
 
 ## Cost the user should expect
 
-Approximate, at 25 prospects:
-- Anthropic: ~$0.20–0.60 (sonnet for research, haiku for emails)
-- AI Ark: ~25 credits
-- DiscoLike: 1 call (varies by plan)
-- Jina: 26 scrapes (~$0.03)
-- **Total: ~$0.50–1.00 + 25 AI Ark credits + DiscoLike usage**
+- ~$0.05 per prospect
+- 10 prospects: ~$0.50
+- 100 prospects: ~$5.00
 
-Scales linearly with `--count`. Mention this upfront on first run.
-
-## Quality notes
-
-- The CLI uses Claude `sonnet-4-6` for research, `haiku-4-5` for email generation
-- Email 1 follows the 4T framework (Trigger / Think / Bridge / Talk), capped at 70 words
-- Email 2 follows a problem-frame format with mechanism + proof + soft CTA, capped at 90 words
-- No em dashes, no exclamation points, no buzzwords ("synergy," "leverage," etc.)
-- Greetings are auto-included only when first name is available
+Scales linearly. Mention on first run, especially for large lists.
 
 ## What this skill is NOT for
 
-- **Don't** use as a generic prospect database scraper — this is a *targeted lookalike* discovery flow.
-- **Don't** invoke without confirming all three API keys are set.
-- **Don't** modify the CLI's prompts. The 4T framework and word-count limits are deliberate.
-- **Don't** suggest sending without verification if the user is doing high-volume outreach. The emails are written, the email addresses come from AI Ark — but the CLI doesn't re-verify them.
+- **Don't** use to find prospects — use Territory Launcher / Lookalike Finder.
+- **Don't** invoke without ANTHROPIC_API_KEY.
+- **Don't** modify the email frameworks (4T for Email 1, problem-frame for Email 2). They're calibrated and the prompts ban specific phrases like "I noticed", "just reaching out", "hope this finds you".
+- **Don't** suggest the user send these emails verbatim without their voice review — output is a starting point.
